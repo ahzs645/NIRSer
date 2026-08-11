@@ -15,6 +15,7 @@ import {
   type ExtinctionRow,
 } from "../../lib/bruno";
 import { parseMatFile } from "../../lib/mat";
+import { assetUrl } from "../../lib/utils";
 import { BrunoFitChart } from "./BrunoFitChart";
 import { BrunoFitSettingsCard } from "./BrunoFitSettingsCard";
 import { BrunoInputCard, type BrunoInputMode } from "./BrunoInputCard";
@@ -81,7 +82,9 @@ export function BrunoDevTool() {
   async function loadBundledExample() {
     setError(null);
     try {
-      const response = await fetch("/bruno-example/example_data.mat");
+      // assetUrl keeps this working under the GitHub Pages project subpath, and matches
+      // the precache entry the service worker registers for the bundled example.
+      const response = await fetch(assetUrl("bruno-example/example_data.mat"));
       if (!response.ok) throw new Error("Bundled BRUNO example could not be loaded.");
       const matData = parseMatFile(await response.arrayBuffer());
       const data = brunoMatToInputs(matData);
