@@ -1,4 +1,43 @@
-# React + TypeScript + Vite
+# NIRSer Web
+
+Acquisition, analysis, and visualization for NIRS data, running entirely in the browser —
+React + TypeScript + Vite, no backend.
+
+## Progressive web app
+
+The production build emits a web app manifest and a Workbox service worker (via
+`vite-plugin-pwa`), so NIRSer can be installed from the browser and launched in its own
+window like the legacy JavaFX app.
+
+- **Install** — Chromium browsers get an "Install app" pill in the bottom-right corner;
+  dismissing it is remembered in `localStorage`. Safari installs through
+  *Share → Add to Dock / Add to Home Screen*, which needs no prompt from the page.
+- **Offline** — the app shell, the visualizer artwork in `public/nirs-assets/`, and the
+  bundled BRUNO `example_data.mat` are precached, so an installed app opens and analyses
+  data with no network at all. Connecting a device still needs Web Serial, which requires a
+  secure context (`https://` or `localhost`).
+- **Updates** — `registerType: 'prompt'`, not `autoUpdate`: a new deploy raises an
+  "Update available" notice rather than reloading on its own, because a silent reload during
+  a live recording would drop unsaved samples. GitHub Pages serves with
+  `cache-control: max-age=600`, so an already-open tab can take several minutes to notice a
+  new deploy.
+- **Base path** — `start_url`, `scope`, the precache entries, and the service worker's own
+  scope all follow Vite's `base`, so one build works both at a domain root and under
+  `/<repo>/` on project Pages.
+
+The service worker is disabled in `npm run dev` so reloads always serve fresh modules; flip
+`devOptions.enabled` in `vite.config.ts` to exercise it there. Otherwise use
+`npm run build && npm run preview`.
+
+### Icons
+
+`public/icons/icon.svg` (rounded, `purpose: any`) and `public/icons/maskable.svg`
+(full-bleed, glyph kept inside the maskable safe zone) are the sources for the mark. The
+PNGs next to them — `icon-192.png`, `icon-512.png`, `maskable-512.png`, and the 180px
+`apple-touch-icon.png` — are rasterized from those two files, so regenerate them with any
+SVG rasterizer if the mark changes.
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
